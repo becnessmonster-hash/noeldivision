@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Crossword Checker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: one centred checker card on a deep navy winter-night ground with faint falling snow; gold and berry accents. Single navy theme by choice. */
+:root{
+  color-scheme:dark;
+  --night:#0d1b3d; --night-deep:#08122b; --card:#13244f; --line:#2a3f74;
+  --snow:#f3f6fc; --muted:#aab8d9; --gold:#e8c25a; --berry:#e2475c;
+  --ok-bg:#163f3a; --ok:#7fe0b4; --no-bg:#43182c;
+  --display:"Young Serif",Georgia,"Times New Roman",serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--night-deep)}
+body{min-height:100vh;color:var(--snow);font-family:var(--body);font-size:1rem;line-height:1.5;
+  background:radial-gradient(ellipse at 50% -10%,#1d3474 0%,var(--night) 45%,var(--night-deep) 100%) fixed,var(--night);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 64px;position:relative;overflow-x:hidden}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:34rem;margin:0 auto;display:grid;gap:28px}
+
+header{display:grid;gap:8px;text-align:center;justify-items:center}
+.star{width:34px;height:34px;color:var(--gold)}
+.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6.5vw,2.7rem);line-height:1.1;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:28rem}
+
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;padding:24px;display:grid;gap:18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select,input{font:inherit;font-size:1.05rem;color:var(--snow);background:var(--night-deep);border:1.5px solid var(--line);
+  border-radius:4px;padding:11px 12px;width:100%;min-width:0;text-transform:none;letter-spacing:normal}
+select option{background:var(--night-deep);color:var(--snow)}
+input{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+input::placeholder{text-transform:none;letter-spacing:normal;font-weight:400;color:var(--muted)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.check{font:inherit;font-weight:700;font-size:1.05rem;background:var(--berry);color:var(--snow);border:0;border-radius:4px;padding:13px 16px;cursor:pointer}
+button.check:hover{filter:brightness(1.1)}
+
+.result{min-height:3.2rem;padding:12px 14px;border-radius:4px;border-left:4px solid var(--line);color:var(--muted);display:flex;align-items:center;background:rgba(8,18,43,.5)}
+.result.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--snow)}
+.result.ok strong{color:var(--ok)}
+.result.no{background:var(--no-bg);border-color:var(--berry);color:var(--snow)}
+.result.no strong{color:#ff8b9b}
+.result strong{margin-right:.35em}
+@media (max-width:420px){.row{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>
+    <div class="eyebrow">Answer checker</div>
+    <h1>Christmas Crossword Checker</h1>
+    <p>Pick a clue, type your answer, and check it. Capitals, spaces and punctuation don't matter.</p>
+  </header>
+
+  <form class="card" id="form" autocomplete="off">
+    <div class="row">
+      <label for="dir">Direction
+        <select id="dir">
+          <option value="across">Across</option>
+          <option value="down">Down</option>
+        </select>
+      </label>
+      <label for="num">Clue number
+        <select id="num"></select>
+      </label>
+    </div>
+    <label for="ans">Your answer
+      <input id="ans" type="text" placeholder="Type your answer" spellcheck="false" autocapitalize="characters">
+    </label>
+    <button class="check" type="submit">Check answer</button>
+    <div class="result" id="result" aria-live="polite">Choose a clue and enter your answer.</div>
+  </form>
+</main>
+
+<script>
+const KEY={"across":{"2":"3ecc7d1b9233dae9","7":"70f81275ee0aa222","11":"23d4babf561ea13a","15":"87361a23938b34bc","16":"00b31bc53462e541","17":"634afa93bb129fb3","20":"90cac9f1e322b566","23":"a415f1d0f05cb2c6","26":"75ca29b3957fbeeb","27":"ec2c9bfb5cee7109","31":"7bc4478b58ce1853","32":"c71951f94dfad902","33":"653d220705f20430","34":"9f9b4b13ef8c8c84","36":"c0bc7669a3fd9aa0","37":"5f7e416f5affb7a6","38":"09e1201229e95d25","39":"3d1fa0525293d825","40":"e3506ea624f037a7","42":"20e16eac4204a5a6","43":"a3ddc8beeb68ef51","44":"c56261eb52f9e429","45":"bb07a2b1d5537470","46":"21f40fc1ce8fdc7e"},"down":{"1":"a16dad55d08bcabc","3":"cea1424af70cee38","4":"d57dd94bbe5ca5d8","5":"581463b75c37765b","6":"0566c1344410071b","7":"4de9fe308c214f8a","8":"3e462c0e9e69b0fe","9":"98cad6f337a3ad98","10":"e639456ba404c66e","12":"095fa1dc28f70dfa","13":"75305e2728ec5be4","14":"2cffaa16bc7ad56a","18":"cc9053d23a428587","19":"873aabc9ed9fc29e","21":"41aa5e33deadc7dd","22":"90d6820d24df9884","24":"380111609997c502","25":"09e5d29fada8d2a7","27":"904e467a8298d9ab","28":"90cac9f1e322b566","29":"006b2e9e8955965e","30":"3c1625d817cfc6e5","35":"62f4f878554058cb","40":"6d65ac700c0cd4ba","41":"28f837499ce7f172"}};
+const $=id=>document.getElementById(id);
+const dirSel=$("dir"),numSel=$("num"),ans=$("ans"),result=$("result");
+
+function fillNums(){
+  const nums=Object.keys(KEY[dirSel.value]).map(Number).sort((a,b)=>a-b);
+  numSel.innerHTML=nums.map(n=>`<option value="${n}">${n}</option>`).join("");
+}
+function label(){return `${numSel.value} ${dirSel.value==="across"?"Across":"Down"}`}
+function setResult(cls,html){result.className="result"+(cls?" "+cls:"");result.innerHTML=html}
+async function hash(s){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("xmas:"+s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16);
+}
+const normalise=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const guess=normalise(ans.value);
+  if(!guess){setResult("","Type an answer for "+label()+" first.");ans.focus();return}
+  const right=(await hash(guess))===KEY[dirSel.value][numSel.value];
+  if(right)setResult("ok",`<strong>Correct!</strong> ${label()} is right.`);
+  else setResult("no",`<strong>Not quite.</strong> That isn't the answer for ${label()}. Try again.`);
+});
+dirSel.addEventListener("change",()=>{fillNums();ans.value="";setResult("","Choose a clue and enter your answer.")});
+numSel.addEventListener("change",()=>{ans.value="";setResult("","Choose a clue and enter your answer.")});
+fillNums();
+
+/* gentle snowfall */
+(()=>{
+  const cv=$("snow"),ctx=cv.getContext("2d");let w,h,flakes=[];
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){const d=devicePixelRatio||1;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(w*h/9000);flakes=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.6,s:Math.random()*.5+.2,o:Math.random()*.5+.25,p:Math.random()*6.28}))}
+  function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.o;ctx.fillStyle="#f3f6fc";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill()}}
+  function tick(){for(const f of flakes){f.y+=f.s;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}}draw();requestAnimationFrame(tick)}
+  addEventListener("resize",()=>{size();draw()});size();draw();if(!still)requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

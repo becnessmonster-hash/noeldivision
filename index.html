@@ -1,128 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Christmas Crossword Checker</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duck</title>
 <style>
-/* Layout: one centred checker card on a deep navy winter-night ground with faint falling snow; gold and berry accents. Single navy theme by choice. */
-:root{
-  color-scheme:dark;
-  --night:#0d1b3d; --night-deep:#08122b; --card:#13244f; --line:#2a3f74;
-  --snow:#f3f6fc; --muted:#aab8d9; --gold:#e8c25a; --berry:#e2475c;
-  --ok-bg:#163f3a; --ok:#7fe0b4; --no-bg:#43182c;
-  --display:"Young Serif",Georgia,"Times New Roman",serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-*{box-sizing:border-box}
-html{background:var(--night-deep)}
-body{min-height:100vh;color:var(--snow);font-family:var(--body);font-size:1rem;line-height:1.5;
-  background:radial-gradient(ellipse at 50% -10%,#1d3474 0%,var(--night) 45%,var(--night-deep) 100%) fixed,var(--night);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 64px;position:relative;overflow-x:hidden}
-canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-main{position:relative;z-index:1;max-width:34rem;margin:0 auto;display:grid;gap:28px}
-
-header{display:grid;gap:8px;text-align:center;justify-items:center}
-.star{width:34px;height:34px;color:var(--gold)}
-.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6.5vw,2.7rem);line-height:1.1;margin:0;text-wrap:balance}
-header p{margin:0;color:var(--muted);max-width:28rem}
-
-.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;padding:24px;display:grid;gap:18px;
-  box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:grid;gap:6px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-select,input{font:inherit;font-size:1.05rem;color:var(--snow);background:var(--night-deep);border:1.5px solid var(--line);
-  border-radius:4px;padding:11px 12px;width:100%;min-width:0;text-transform:none;letter-spacing:normal}
-select option{background:var(--night-deep);color:var(--snow)}
-input{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-input::placeholder{text-transform:none;letter-spacing:normal;font-weight:400;color:var(--muted)}
-select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.check{font:inherit;font-weight:700;font-size:1.05rem;background:var(--berry);color:var(--snow);border:0;border-radius:4px;padding:13px 16px;cursor:pointer}
-button.check:hover{filter:brightness(1.1)}
-
-.result{min-height:3.2rem;padding:12px 14px;border-radius:4px;border-left:4px solid var(--line);color:var(--muted);display:flex;align-items:center;background:rgba(8,18,43,.5)}
-.result.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--snow)}
-.result.ok strong{color:var(--ok)}
-.result.no{background:var(--no-bg);border-color:var(--berry);color:var(--snow)}
-.result.no strong{color:#ff8b9b}
-.result strong{margin-right:.35em}
-@media (max-width:420px){.row{grid-template-columns:1fr}.card{padding:18px}}
-</style>
-</head>
-<body>
-
-<canvas id="snow" aria-hidden="true"></canvas>
-<main>
-  <header>
-    <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>
-    <div class="eyebrow">Answer checker</div>
-    <h1>Christmas Crossword Checker</h1>
-    <p>Pick a clue, type your answer, and check it. Capitals, spaces and punctuation don't matter.</p>
-  </header>
-
-  <form class="card" id="form" autocomplete="off">
-    <div class="row">
-      <label for="dir">Direction
-        <select id="dir">
-          <option value="across">Across</option>
-          <option value="down">Down</option>
-        </select>
-      </label>
-      <label for="num">Clue number
-        <select id="num"></select>
-      </label>
-    </div>
-    <label for="ans">Your answer
-      <input id="ans" type="text" placeholder="Type your answer" spellcheck="false" autocapitalize="characters">
-    </label>
-    <button class="check" type="submit">Check answer</button>
-    <div class="result" id="result" aria-live="polite">Choose a clue and enter your answer.</div>
-  </form>
-</main>
-
+html,body{margin:0;height:100%;background:#000;color:#fff}
+body{display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+#w{display:flex;flex-direction:column;gap:12px}
+form{display:flex;gap:8px;align-items:center}
+input,button{font:inherit;font-size:16px;background:#000;color:#fff;border:1px solid #444;padding:10px 14px;outline:none;border-radius:0}
+input:focus{border-color:#fff}
+button{cursor:pointer}button:hover{border-color:#fff}
+.bad input{border-color:#600}
+.tick{width:28px;color:#2ecc40;font-size:24px;visibility:hidden}
+.ok .tick{visibility:visible}
+.ok input{border-color:#2ecc40}
+#emblem{display:block;margin:0 auto 8px;max-width:160px;max-height:160px;opacity:0;transform:scale(.8);transition:opacity .6s,transform .6s;visibility:hidden}
+#emblem.show{opacity:1;transform:scale(1);visibility:visible}
+</style></head><body>
+<div id="w">
+<!-- IMAGE PLACEHOLDER: put your own image file next to this page and name it emblem.png
+     (or change src below to your file's name). It appears when the first password is correct. -->
+<img id="emblem" src="emblem.png" alt="" onerror="this.remove()">
+<form id="f1" autocomplete="off"><input id="p1" type="password" aria-label="First password" autofocus><button type="submit">Submit</button><span class="tick" aria-hidden="true">&#10004;</span></form>
+<form id="f2" autocomplete="off"><input id="p2" type="password" aria-label="Second password"><button type="submit">Submit</button><span class="tick"></span></form>
+<div id="note" style="color:#888;font-size:13px;text-align:center"></div>
+</div>
 <script>
-const KEY={"across":{"2":"3ecc7d1b9233dae9","7":"70f81275ee0aa222","11":"23d4babf561ea13a","15":"87361a23938b34bc","16":"00b31bc53462e541","17":"634afa93bb129fb3","20":"90cac9f1e322b566","23":"a415f1d0f05cb2c6","26":"75ca29b3957fbeeb","27":"ec2c9bfb5cee7109","31":"7bc4478b58ce1853","32":"c71951f94dfad902","33":"653d220705f20430","34":"9f9b4b13ef8c8c84","36":"c0bc7669a3fd9aa0","37":"5f7e416f5affb7a6","38":"09e1201229e95d25","39":"3d1fa0525293d825","40":"e3506ea624f037a7","42":"20e16eac4204a5a6","43":"a3ddc8beeb68ef51","44":"c56261eb52f9e429","45":"bb07a2b1d5537470","46":"21f40fc1ce8fdc7e"},"down":{"1":"a16dad55d08bcabc","3":"cea1424af70cee38","4":"d57dd94bbe5ca5d8","5":"581463b75c37765b","6":"0566c1344410071b","7":"4de9fe308c214f8a","8":"3e462c0e9e69b0fe","9":"98cad6f337a3ad98","10":"e639456ba404c66e","12":"095fa1dc28f70dfa","13":"75305e2728ec5be4","14":"2cffaa16bc7ad56a","18":"cc9053d23a428587","19":"873aabc9ed9fc29e","21":"41aa5e33deadc7dd","22":"90d6820d24df9884","24":"380111609997c502","25":"09e5d29fada8d2a7","27":"904e467a8298d9ab","28":"90cac9f1e322b566","29":"006b2e9e8955965e","30":"3c1625d817cfc6e5","35":"62f4f878554058cb","40":"6d65ac700c0cd4ba","41":"28f837499ce7f172"}};
-const $=id=>document.getElementById(id);
-const dirSel=$("dir"),numSel=$("num"),ans=$("ans"),result=$("result");
-
-function fillNums(){
-  const nums=Object.keys(KEY[dirSel.value]).map(Number).sort((a,b)=>a-b);
-  numSel.innerHTML=nums.map(n=>`<option value="${n}">${n}</option>`).join("");
+var A=["NhjC7R6NUgoskJfjdPjvNA==","pBENdU1f1bt1bvj4","H2gAXm2T68hOCvbD3MUUhuct"],B=["brIu12jI33e2YqW3euEp+g==","yOfewW2pilTbk+uE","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"],good1=null;
+function u(s){return Uint8Array.from(atob(s),function(ch){return ch.charCodeAt(0)})}
+async function open(pass,X){
+ if(!window.crypto||!crypto.subtle){note('This page must be opened from an https:// address to work.');throw new Error('nocrypto')}
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(X[0]),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(X[1])},key,u(X[2])));
 }
-function label(){return `${numSel.value} ${dirSel.value==="across"?"Across":"Down"}`}
-function setResult(cls,html){result.className="result"+(cls?" "+cls:"");result.innerHTML=html}
-async function hash(s){
-  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("xmas:"+s));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16);
-}
-const normalise=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");
-
-$("form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const guess=normalise(ans.value);
-  if(!guess){setResult("","Type an answer for "+label()+" first.");ans.focus();return}
-  const right=(await hash(guess))===KEY[dirSel.value][numSel.value];
-  if(right)setResult("ok",`<strong>Correct!</strong> ${label()} is right.`);
-  else setResult("no",`<strong>Not quite.</strong> That isn't the answer for ${label()}. Try again.`);
+function note(t){var n=document.getElementById('note');n.textContent=t}
+function fail(f,i){f.classList.add('bad');i.value='';setTimeout(function(){f.classList.remove('bad')},800)}
+var f1=document.getElementById('f1'),p1=document.getElementById('p1'),f2=document.getElementById('f2'),p2=document.getElementById('p2');
+f1.addEventListener('submit',async function(e){
+ e.preventDefault();
+ try{await open(p1.value.trim(),A);good1=p1.value.trim();f1.classList.add('ok');var em=document.getElementById('emblem');if(em)em.classList.add('show');p1.disabled=true;f1.querySelector('button').disabled=true;p2.focus()}
+ catch(err){fail(f1,p1)}
 });
-dirSel.addEventListener("change",()=>{fillNums();ans.value="";setResult("","Choose a clue and enter your answer.")});
-numSel.addEventListener("change",()=>{ans.value="";setResult("","Choose a clue and enter your answer.")});
-fillNums();
-
-/* gentle snowfall */
-(()=>{
-  const cv=$("snow"),ctx=cv.getContext("2d");let w,h,flakes=[];
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function size(){const d=devicePixelRatio||1;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
-    const n=Math.round(w*h/9000);flakes=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.6,s:Math.random()*.5+.2,o:Math.random()*.5+.25,p:Math.random()*6.28}))}
-  function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.o;ctx.fillStyle="#f3f6fc";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill()}}
-  function tick(){for(const f of flakes){f.y+=f.s;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}}draw();requestAnimationFrame(tick)}
-  addEventListener("resize",()=>{size();draw()});size();draw();if(!still)requestAnimationFrame(tick);
-})();
-</script>
-</body>
-</html>
+f2.addEventListener('submit',async function(e){
+ e.preventDefault();
+ if(good1===null){fail(f2,p2);return}
+ try{
+  var out=await open(good1+'\u0000'+p2.value.trim(),B);
+  var m=out.split('<script>'),h=m[0],js=m[1].split('<\/script>')[0];
+  document.body.innerHTML=h;new Function(js)();
+ }catch(err){fail(f2,p2)}
+});
+</script></body></html>

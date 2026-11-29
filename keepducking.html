@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#0d1b3d; --night-deep:#08122b; --card:#13244f; --line:#2a3f74;
+  --snow:#f3f6fc; --muted:#aab8d9; --gold:#e8c25a; --berry:#e2475c;
+  --display:"Young Serif",Georgia,"Times New Roman",serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night-deep)}
+body{margin:0;min-height:100vh;color:var(--snow);font:16px/1.55 var(--body);
+  background:radial-gradient(ellipse at 50% -10%,#1d3474 0%,var(--night) 45%,var(--night-deep) 100%) fixed,var(--night);
+  padding:56px max(16px,5vw) 64px;overflow-x:clip;display:grid;place-items:center}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;width:100%;max-width:46rem;display:grid;gap:32px;justify-items:center;text-align:center}
+
+header{display:grid;gap:10px;justify-items:center}
+.star{width:40px;height:40px;color:var(--gold);filter:drop-shadow(0 0 12px rgba(232,194,90,.45))}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,7vw,3.25rem);line-height:1.05;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:1.05rem}
+
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);width:100%}
+.unit{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;
+  padding:clamp(14px,3vw,24px) 6px clamp(12px,2.5vw,18px);box-shadow:0 18px 50px rgba(0,0,0,.35);display:grid;gap:4px}
+.num{font-family:var(--display);font-size:clamp(2.2rem,9vw,4.4rem);line-height:1;font-variant-numeric:tabular-nums;color:var(--snow)}
+.lab{font-size:.95rem;color:var(--gold);font-weight:700}
+
+
+.done{display:none;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--berry);border-radius:6px;
+  padding:28px 24px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.done h2{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,6vw,2.6rem);margin:0 0 6px;line-height:1.1}
+.done p{margin:0;color:var(--muted)}
+body.finished .board{display:none}
+body.finished .done{display:block}
+
+@media(max-width:420px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.tick{animation:pop .35s ease-out}}
+@keyframes pop{from{transform:translateY(-4px);opacity:.6}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>
+    <h1>The countdown is on</h1>
+    <p>Not long to go now.</p>
+  </header>
+
+  <div class="board" role="timer" aria-live="off" aria-label="Time remaining">
+    <div class="unit"><span class="num" id="d">--</span><span class="lab">Days</span></div>
+    <div class="unit"><span class="num" id="h">--</span><span class="lab">Hours</span></div>
+    <div class="unit"><span class="num" id="m">--</span><span class="lab">Minutes</span></div>
+    <div class="unit"><span class="num" id="s">--</span><span class="lab">Seconds</span></div>
+  </div>
+
+  <div class="done" id="done">
+    <h2>It's time!</h2>
+    <p>The countdown has finished.</p>
+  </div>
+
+</main>
+
+<script>
+{
+  const _c = "bzcymd", _k = 0x5a3c91e7;
+  const TARGET = ((parseInt(_c.split("").reverse().join(""), 36) ^ _k) >>> 0) * 1000;
+  const $ = id => document.getElementById(id);
+  const els = {d:$("d"),h:$("h"),m:$("m"),s:$("s")};
+  const pad = n => String(n).padStart(2,"0");
+
+  function set(el,val){
+    if (el.textContent !== val){ el.textContent = val; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }
+  }
+  let timer;
+  function update(){
+    let diff = Math.max(0, TARGET - Date.now());
+    if (diff === 0){ document.body.classList.add("finished"); clearInterval(timer); return; }
+    const t = Math.floor(diff/1000);
+    set(els.d, String(Math.floor(t/86400)));
+    set(els.h, pad(Math.floor(t%86400/3600)));
+    set(els.m, pad(Math.floor(t%3600/60)));
+    set(els.s, pad(t%60));
+  }
+  update();
+  timer = setInterval(update, 1000);
+
+  // Gentle snowfall
+  const cv = $("snow"), ctx = cv.getContext("2d");
+  let w, h, flakes = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){
+    const d = devicePixelRatio || 1; w = innerWidth; h = innerHeight;
+    cv.width = w*d; cv.height = h*d; ctx.setTransform(d,0,0,d,0,0);
+    const n = Math.round(w*h/9000);
+    flakes = Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.6,s:Math.random()*.5+.2,o:Math.random()*.5+.25,p:Math.random()*6.28}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for (const f of flakes){ ctx.globalAlpha=f.o; ctx.fillStyle="#f3f6fc"; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.28); ctx.fill(); }
+  }
+  function tick(){
+    for (const f of flakes){ f.y+=f.s; f.p+=.01; f.x+=Math.sin(f.p)*.3; if (f.y>h+4){ f.y=-4; f.x=Math.random()*w; } }
+    draw(); requestAnimationFrame(tick);
+  }
+  addEventListener("resize",()=>{ size(); draw(); });
+  size(); draw(); if (!still) requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
